@@ -88,7 +88,9 @@ const CreateUserScreen = () => {
                     // Загружаем отделы пользователя (если есть)
                     if (profileData.departments && Array.isArray(profileData.departments)) {
                         const userDepartments = fetchedDepartments.filter((d: any) =>
-                            profileData.departments.includes(d.id) || profileData.departments.includes(d.name)
+                            profileData.departments.some((department: string | { id: string }) =>
+                                typeof department === 'string' ? department === d.id || department === d.name : department.id === d.id
+                            )
                         );
                         setSelectedDepartments(userDepartments);
                     } else if (profileData.department_id) {
@@ -153,6 +155,10 @@ const CreateUserScreen = () => {
             return;
         }
 
+        if (selectedRole === 'Helper' && !selectedDeputy) {
+            Toast.show({ type: 'error', text1: 'Выберите депутата для помощника' });
+            return;
+        }
         setIsSubmitting(true);
 
         // 2. Формируем Payload строго по схемам
@@ -170,7 +176,7 @@ const CreateUserScreen = () => {
                 job_title: jobTitle,
                 full_name: fullName,
                 deputy_id: selectedRole === 'Helper' ? selectedDeputy?.id : null,
-                department_id: departmentIds, // Всегда массив
+                department_ids: departmentIds,
                 user_roles: [selectedRole]
             };
         } else {

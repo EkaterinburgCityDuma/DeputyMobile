@@ -259,7 +259,7 @@ export function ProfileScreen() {
                                     <Building2 size={24} color={isDark ? colors.primary : "#2A6E3F"} />
                                 </View>
                                 <View style={styles.departmentInfo}>
-                                    <Text style={[styles.departmentName, { color: colors.text }]}>{profile.department?.name || profile.department}</Text>
+                                    <Text style={[styles.departmentName, { color: colors.text }]}>{profile.department.name}</Text>
                                     <Text style={[styles.departmentId, { color: colors.subtext }]}>
                                         ID: {profile.department?.id && profile.department.id !== '00000000-0000-0000-0000-000000000000'
                                         ? `${profile.department.id.slice(0, 8)}...`

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, View, TouchableOpacity, Image, Text, Platform } from 'react-native';
+import { Modal, View, TouchableOpacity, Image, Text, Platform, StyleSheet } from 'react-native';
 import { X, Download } from 'lucide-react-native';
 import { AuthManager } from "@/api/auth";
 import { apiUrl } from '@/api/api';
@@ -32,6 +32,8 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
     useEffect(() => {
         if (Platform.OS === 'web' && visible && fileName && imageUrl) {
             let isMounted = true;
+            let objectUrl: string | null = null;
+            setWebPreviewUrl(null);
 
             const fetchImageForWeb = async () => {
                 try {
@@ -39,9 +41,8 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                     if (!response.ok) throw new Error('Failed to fetch image');
 
                     const blob = await response.blob();
-                    const objectUrl = URL.createObjectURL(blob);
-
                     if (isMounted) {
+                        objectUrl = URL.createObjectURL(blob);
                         setWebPreviewUrl(objectUrl);
                     }
                 } catch (error) {
@@ -53,8 +54,8 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
 
             return () => {
                 isMounted = false;
-                if (webPreviewUrl) {
-                    URL.revokeObjectURL(webPreviewUrl);
+                if (objectUrl) {
+                    URL.revokeObjectURL(objectUrl);
                 }
             };
         }
@@ -114,7 +115,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
     );
 };
 
-const styles = {
+const styles = StyleSheet.create({
     overlay: {
         flex: 1,
         backgroundColor: 'black',
@@ -166,4 +167,4 @@ const styles = {
         fontSize: 14,
         fontWeight: '600'
     }
-};
+});

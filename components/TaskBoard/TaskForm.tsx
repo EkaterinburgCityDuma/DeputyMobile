@@ -84,7 +84,7 @@ export function TaskForm() {
     }, [id]);
 
     const handleSubmit = async () => {
-        if (!title.trim() || !description.trim() || !dueDate || !selectedStatus) {
+        if (!title.trim() || !description.trim() || !dueDate || !selectedStatus || priority === null) {
             Toast.show({ type: 'error', text1: 'Заполните все обязательные поля' });
             return;
         }
@@ -104,21 +104,7 @@ export function TaskForm() {
                 Toast.show({ type: 'success', text1: 'Задача обновлена' });
                 router.push({ pathname: '/(screens)/TaskBoardScreen/TaskDetailScreen', params: { id: id } });
             } else {
-                const response = await taskService.createTask(payload);
-                if (response && response.errors) {
-                    const errorMessages = Object.entries(response.errors)
-                        .map(([field, errors]) => `${field}: ${(errors as string[]).join(', ')}`)
-                        .join('\n');
-
-                    Toast.show({
-                        type: 'error',
-                        text1: 'Ошибка валидации',
-                        text2: errorMessages
-                    });
-                    return;
-                }
-                const taskId = response;
-                console.log(taskId);
+                const taskId = await taskService.createTask(payload);
                 Toast.show({ type: 'success', text1: 'Задача создана' });
                 router.push({ pathname: '/(screens)/TaskBoardScreen/TaskDetailScreen', params: { id: taskId } });
             }

@@ -1,11 +1,12 @@
 import { AxiosError } from 'axios';
 import { apiClient } from './api';
+import type { Task } from '@/models/TaskBoardModel';
 
 export interface CreateTaskPayload {
   title: string;
   description: string;
   expected_end_date: string;
-  priority: number | null;
+  priority: number;
   status: string;
 }
 
@@ -25,26 +26,14 @@ export interface Comment {
   date: string;
 }
 
-export interface Task {
-  id: string;
-  title: string;
-  description: string;
-  startDate: string;
-  expectedEndDate: string;
-  priority: number;
-  status: string;
-  comments?: Comment[];
-  [key: string]: any;
-}
-
 export interface CreateCommentPayload {
   text: string;
 }
 
 class TaskService {
-  async createTask(payload: CreateTaskPayload): Promise<Task> {
+  async createTask(payload: CreateTaskPayload): Promise<string> {
     try {
-      const response = await apiClient.post<Task>('/api/task/create', payload);
+      const response = await apiClient.post<string>('/api/task/create', payload);
       return response.data;
     } catch (error) {
       console.error('Ошибка при создании задачи:', error);
@@ -114,7 +103,6 @@ class TaskService {
   async getTaskById(id: string): Promise<Task> {
     try {
       const response = await apiClient.get<Task>(`/api/task/get-task/${id}`);
-      console.log('[TaskService] Задача успешно получена:', response.data);
       return response.data;
     } catch (error) {
       console.error('[TaskService] Ошибка при получении задачи:', error);

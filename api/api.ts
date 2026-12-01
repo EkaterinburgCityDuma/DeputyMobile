@@ -37,7 +37,12 @@ function expireSession() {
 }
 
 apiClient.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        const request = response.config as AuthRequest;
+        if (!isAuthRequest(request.url) && request._authUserId !== AuthManager.getUserId())
+            throw new TokenRefreshError('Session changed while loading data');
+        return response;
+    },
     async (error) => {
         const request: AuthRequest | undefined = error.config;
         if (!error.response) {

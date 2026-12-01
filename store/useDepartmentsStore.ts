@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { resetOnAccountChange, sessionCacheStorage } from './sessionCache';
 import { apiClient } from '@/api/api';
 import Toast from 'react-native-toast-message';
 import { Department } from "@/models/DepartmentModel";
@@ -50,7 +50,9 @@ export const useDepartmentsStore = create<DepartmentsState>()(
         }),
         {
             name: 'departments-storage',
-            storage: createJSONStorage(() => AsyncStorage),
+            storage: createJSONStorage(() => sessionCacheStorage),
         }
     )
 );
+
+resetOnAccountChange(useDepartmentsStore);

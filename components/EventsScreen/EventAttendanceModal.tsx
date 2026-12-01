@@ -197,7 +197,14 @@ export const EventAttendanceModal: React.FC<Props> = ({
     // Загрузка файла на сервер (отдельный метод, вызывается при отправке формы)
     const uploadDocumentToServer = async (): Promise<string> => {
         if (!excuseDocument) throw new Error('Нет документа для загрузки');
-        if (!excuseDocument.file) throw new Error('Файл не выбран');
+        const file = Platform.OS === 'web'
+            ? excuseDocument.file
+            : excuseDocument.uri && {
+                uri: excuseDocument.uri,
+                name: excuseDocument.file_name,
+                type: excuseDocument.mimeType || 'application/octet-stream',
+            };
+        if (!file) throw new Error('Файл не выбран');
 
         return new Promise<string>((resolve, reject) => {
             const formData = new FormData();
@@ -228,7 +235,7 @@ export const EventAttendanceModal: React.FC<Props> = ({
             xhr.addEventListener('error', () => reject(new Error('Network error during upload')));
             xhr.addEventListener('abort', () => reject(new Error('Upload cancelled')));
 
-            formData.append('file', excuseDocument.file);
+            formData.append('file', file as Blob);
 
             xhr.open('POST', `${apiUrl}/api/Documents/upload/document`);
             xhr.setRequestHeader('Authorization', `Bearer ${token}`);
@@ -253,7 +260,7 @@ export const EventAttendanceModal: React.FC<Props> = ({
                 }
 
                 // Если есть документ и его еще нет на сервере (нет ID)
-                if (excuseDocument && !excuseDocument.id && (excuseDocument as any).file) {
+                if (excuseDocument && !excuseDocument.id) {
                     setUploading(true);
                     const documentId = await uploadDocumentToServer();
                     body.excuse_document_id = documentId;

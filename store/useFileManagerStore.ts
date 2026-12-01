@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { resetOnAccountChange, sessionCacheStorage } from './sessionCache';
 import { CatalogItem, catalogService } from '@/api/catalogService';
 import { Document, documentService } from '@/api/documentService';
 import Toast from 'react-native-toast-message';
@@ -88,7 +88,9 @@ export const useFileManagerStore = create<FileManagerStore>()(
         }),
         {
             name: 'file-manager-storage',
-            storage: createJSONStorage(() => AsyncStorage),
+            storage: createJSONStorage(() => sessionCacheStorage),
         }
     )
 );
+
+resetOnAccountChange(useFileManagerStore);

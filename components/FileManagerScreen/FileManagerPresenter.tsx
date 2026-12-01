@@ -1,8 +1,8 @@
 import { CatalogItem, catalogService } from '@/api/catalogService';
-import { Document, documentService } from '@/api/documentService';
+import { Document, DownloadableDocument, documentService } from '@/api/documentService';
 import * as DocumentPicker from 'expo-document-picker';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import {JSX, useMemo, useRef, useState, useEffect} from 'react';
+import { FontAwesome5 as Icon } from '@expo/vector-icons';
+import {type ComponentProps, JSX, useMemo, useRef, useState, useEffect} from 'react';
 import {AuthManager} from "@/api/auth";
 import * as FileSystem from 'expo-file-system/legacy';
 import {apiUrl} from "@/api/api";
@@ -51,7 +51,7 @@ export interface FileManagerHandlers {
     getFileIcon: (item: CatalogItem, size?: number) => JSX.Element;
     getFileSize: (fileSize: number) => string;
     handleRefresh: () => Promise<void>;
-    handleDownloadDocument: (doc: Document) => Promise<void>;
+    handleDownloadDocument: (doc: DownloadableDocument) => Promise<void>;
     handleStatusChange: (documentId: string, newStatus: string) => Promise<Document>;
     cancelUpload: () => void;
 }
@@ -110,7 +110,7 @@ export const useFileManagerPresenter = () => {
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
     const xhrRef = useRef<XMLHttpRequest | null>(null);
-    const [uploadError, setUploadError] = useState(null);
+    const [uploadError, setUploadError] = useState<string | null>(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -351,7 +351,7 @@ export const useFileManagerPresenter = () => {
         const ext = item.name.split('.').pop()?.toLowerCase();
 
         // Маппинг расширений на иконки FontAwesome
-        const iconMap: Record<string, { name: string; color: string }> = {
+        const iconMap: Record<string, { name: ComponentProps<typeof Icon>['name']; color: string }> = {
             // Документы
             pdf: { name: 'file-pdf', color: '#ef4444' },
             doc: { name: 'file-word', color: '#3b82f6' },
@@ -497,8 +497,9 @@ export const useFileManagerPresenter = () => {
 
                 const file = result.assets[0];
 
-                const fileName = file.name || (file as any).fileName || file.uri.split('/').pop() || 'upload_file';
-                const fileSize = file.size || (file as any).fileSize || 0;
+                const fileName = ('name' in file ? file.name : (file as ImagePicker.ImagePickerAsset).fileName)
+                    || file.uri.split('/').pop() || 'upload_file';
+                const fileSize = ('size' in file ? file.size : (file as ImagePicker.ImagePickerAsset).fileSize) || 0;
                 const fileMime = file.mimeType || 'application/octet-stream';
 
                 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
@@ -587,16 +588,16 @@ export const useFileManagerPresenter = () => {
         // добавь другие по необходимости
     };
 
-    const handleDownloadDocument = async (doc: Document) => {
+    const handleDownloadDocument = async (doc: DownloadableDocument) => {
         try {
             const token = AuthManager.getToken();
-            const extension = doc.content_type?.startsWith('.')
-                ? doc.content_type
-                : `.${MIME_TO_EXT[doc.content_type] || 'dat'}`;
+            const type = doc.content_type || '';
+            const extension = type.startsWith('.') ? type
+                : `.${MIME_TO_EXT[type] || (/^[a-z0-9]+$/i.test(type) ? type : 'dat')}`;
             const localFileName = doc.file_name.endsWith(extension)
                 ? doc.file_name
                 : `${doc.file_name}${extension}`;
-            const downloadUrl = `${apiUrl}/api/files/${encodeURIComponent(doc.file_name)}`;
+            const downloadUrl = `${apiUrl}/api/files/${encodeURIComponent(doc.file_name_encoded || doc.file_name)}`;
 
             const headers = {
                 'Authorization': `Bearer ${token}`,
@@ -630,7 +631,7 @@ export const useFileManagerPresenter = () => {
             }
 
             // --- ЛОГИКА ДЛЯ МОБИЛОК (Твой старый код) ---
-            const fileUri = `${FileSystem.documentDirectory}${localFileName}`;
+            const fileUri = `${FileSystem.documentDirectory}${doc.id}-${localFileName}`;
             const fileInfo = await FileSystem.getInfoAsync(fileUri);
 
             if (fileInfo.exists) {
@@ -639,7 +640,7 @@ export const useFileManagerPresenter = () => {
                 return;
             }
 
-            const tempUri = `${FileSystem.cacheDirectory}${doc.file_name}_temp`;
+            const tempUri = `${FileSystem.cacheDirectory}${doc.id}-download.tmp`;
             Toast.show({ type: 'info', text1: 'Загрузка...' });
 
             const downloadResult = await FileSystem.downloadAsync(
@@ -670,10 +671,8 @@ export const useFileManagerPresenter = () => {
             }
 
             try {
-                await open(uri, {
-                    showOpenWithDialog: true,
-                    displayName: name
-                });
+                const { open } = await import('react-native-file-viewer-turbo');
+                await open(uri, { showOpenWithDialog: true, displayName: name });
             } catch (openError) {
                 console.log('Прямое открытие не удалось, вызываем Sharing...');
                 await triggerShare(uri, mime, name);

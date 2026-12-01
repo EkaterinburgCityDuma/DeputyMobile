@@ -13,7 +13,7 @@ import { EventAttachmentUploader } from "@/components/EventsScreen/EventAttachme
 import { EventAttendanceModal } from "@/components/EventsScreen/EventAttendanceModal";
 import { useFileManagerPresenter } from "@/components/FileManagerScreen/FileManagerPresenter";
 import { formatDateTime } from "@/utils";
-import { AttendeeExcuseModal } from "@/components/EventsScreen/AttendeeExcuseModal";
+import { AttendeeExcuseModal, type Attendee } from "@/components/EventsScreen/AttendeeExcuseModal";
 import Toast from "react-native-toast-message";
 // @ts-ignore
 import { EventMap } from "@/components/ui/EventMap/EventMap";
@@ -28,17 +28,10 @@ interface Attachment {
     id: string;
     document_id: string;
     file_name: string;
+    content_type?: string;
+    file_name_encoded?: string;
     url: string;
     description: string | null;
-}
-
-interface Attendee {
-    user_id: string;
-    user_full_name: string;
-    status: 'Yes' | 'No' | 'Maybe' | string;
-    excuse_document_id: string | null;
-    excuse_document_name: string | null;
-    excuse_note: string | null;
 }
 
 interface EventData {
@@ -72,18 +65,15 @@ const AttachmentItem: React.FC<AttachmentItemProps> = ({ file, onImagePress }) =
     const [downloadProgress, setDownloadProgress] = useState(0);
     const [isDownloading, setIsDownloading] = useState(false);
     const { handlers } = useFileManagerPresenter();
-    const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(file.file_name);
+    const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(file.content_type || file.file_name);
 
     const handleDownload = React.useCallback(() => {
         // Приводим объект вложения к формату документа для корректной работы загрузки и кэширования
-        const docCompatible = {
+        handlers.handleDownloadDocument({
+            ...file,
             id: file.document_id || file.id,
-            file_name: file.file_name,
-            content_type: file.file_name.split('.').pop() || 'dat',
-            ...file
-        };
-        // @ts-ignore
-        handlers.handleDownloadDocument(docCompatible);
+            content_type: file.content_type || 'dat',
+        });
     }, [handlers, file]);
 
     return (
@@ -207,14 +197,11 @@ export const EventDetailsScreen: React.FC = () => {
 
     const handleDownloadFromPreview = () => {
         if (selectedAttachment) {
-            const docCompatible = {
+            handlers.handleDownloadDocument({
+                ...selectedAttachment,
                 id: selectedAttachment.document_id || selectedAttachment.id,
-                file_name: selectedAttachment.file_name,
-                content_type: selectedAttachment.file_name.split('.').pop() || 'dat',
-                ...selectedAttachment
-            };
-            // @ts-ignore
-            handlers.handleDownloadDocument(docCompatible);
+                content_type: selectedAttachment.content_type || 'dat',
+            });
         }
     };
 

@@ -68,6 +68,9 @@ export const getLocalDateKey = (dateString: string): string => {
     return `${year}-${month}-${day}`;
 };
 
+export const eventOccursOnDate = (event: { start_at: string; end_at: string }, date: string) =>
+    getLocalDateKey(event.start_at) <= date && date <= getLocalDateKey(event.end_at);
+
 // Функция для получения сегодняшней локальной даты
 export const getTodayLocalKey = (): string => {
     const now = new Date();

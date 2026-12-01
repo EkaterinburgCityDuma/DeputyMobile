@@ -119,11 +119,13 @@ export function TaskDetail() {
     const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
     const userRole = AuthManager.getRole();
     const userId = AuthManager.getUserId();
+    const canManageTask = userRole === 'Admin' || (userId != null && userId === task?.author_id);
 
     const loadData = useCallback(async (isRefresh = false) => {
         if (!id) return;
 
         await fetchTaskDetails(id, isRefresh);
+        setLocalTask(null);
         setRefreshing(false);
 
         taskService.getStatuses()
@@ -161,7 +163,7 @@ export function TaskDetail() {
     };
 
     const handleAddComment = async (text: string) => {
-        if (!task) return;
+        if (!task) return false;
 
         setSendingComment(true);
         try {
@@ -178,6 +180,7 @@ export function TaskDetail() {
                 text1: 'Успешно',
                 text2: 'Комментарий добавлен'
             });
+            return true;
         } catch (error: any) {
             console.error('Ошибка добавления комментария:', error);
             Toast.show({
@@ -185,6 +188,7 @@ export function TaskDetail() {
                 text1: 'Ошибка',
                 text2: error.response?.data?.message || 'Не удалось добавить комментарий'
             });
+            return false;
         } finally {
             setSendingComment(false);
         }
@@ -377,7 +381,7 @@ export function TaskDetail() {
     }, [allUsers, task?.users, searchQuery]);
 
     const handleStatusChange = async (newStatusName: string) => {
-        if (!task || !id) return;
+        if (!task || !id || !canManageTask) return;
 
         try {
             setIsStatusSelectOpen(false);
@@ -621,13 +625,14 @@ export function TaskDetail() {
                         <TouchableOpacity
                             style={[styles.selectTrigger, { backgroundColor: colors.card, borderColor: colors.border }]}
                             onPress={() => setIsStatusSelectOpen(!isStatusSelectOpen)}
+                            disabled={!canManageTask}
                         >
                             <Text style={[styles.selectValue, { color: colors.text }]}>{task.status}</Text>
-                            <Ionicons
+                            {canManageTask && <Ionicons
                                 name={isStatusSelectOpen ? "chevron-up" : "chevron-down"}
                                 size={20}
                                 color={colors.subtext}
-                            />
+                            />}
                         </TouchableOpacity>
 
                         {isStatusSelectOpen && (
@@ -711,7 +716,7 @@ export function TaskDetail() {
                                     <Text style={[styles.statusText, { color: colors.subtext }]}>{user.job_title || 'Сотрудник'}</Text>
                                 </View>
 
-                                {(userRole === "Admin" || userId === task.author_id) && task.users?.length > 1 && (
+                                {canManageTask && (
                                     <TouchableOpacity
                                         style={styles.removeUserBtn}
                                         onPress={() => handleRemoveUser(user.id, user.full_name || user.email, task.task_id)}
@@ -742,7 +747,7 @@ export function TaskDetail() {
                         <CommentInput onSend={handleAddComment} isLoading={sendingComment} />
 
                         <FlatList
-                            style={Platform.OS === 'web' ? { maxHeight: 400, overflowY: 'auto' as const } : undefined}
+                            style={Platform.OS === 'web' ? { maxHeight: 400 } : undefined}
                             data={comments}
                             keyExtractor={(item) => item.id}
                             renderItem={({ item }) => (

@@ -42,6 +42,9 @@ export interface Document {
     user_name?: string;
 }
 
+export type DownloadableDocument = Pick<Document, 'id' | 'file_name' | 'content_type'>
+    & Partial<Pick<Document, 'file_name_encoded'>>;
+
 class DocumentService {
     private adaptDocument(data: DocumentApiResponse): Document {
         return {
@@ -125,7 +128,7 @@ class DocumentService {
     }
 
     async updateDocumentStatus(documentId: string, newStatus: string): Promise<Document> {
-        const response = await apiClient.post('/Documents/update', null, {
+        const response = await apiClient.post('/api/Documents/update', null, {
             params: {
                 documentId: documentId,
                 newStatus: newStatus
@@ -140,7 +143,7 @@ class DocumentService {
             throw new Error(errorText || 'Не удалось изменить статус документа');
         }
 
-        return response.data;
+        return this.adaptDocument(response.data);
     };
 }
 

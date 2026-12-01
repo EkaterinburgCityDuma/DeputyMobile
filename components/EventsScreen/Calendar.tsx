@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import { MoveLeft, MoveRight } from 'lucide-react-native';
 import { Event } from "@/models/EventModel";
-import {getLocalDateKey, getTodayLocalKey} from "@/utils";
+import {eventOccursOnDate, getTodayLocalKey} from "@/utils";
 import { useTheme } from '@/context/ThemeContext';
 
 interface CalendarProps {
@@ -19,18 +19,6 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
     const { colors, isDark } = useTheme();
 
     const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-
-    const eventsByDate = useMemo(() => {
-        const map: Record<string, Event[]> = {};
-        if (!events) return map;
-        events.forEach((event) => {
-            // Используем локальную дату
-            const dateKey = getLocalDateKey(event.start_at);
-            if (!map[dateKey]) map[dateKey] = [];
-            map[dateKey].push(event);
-        });
-        return map;
-    }, [events]);
 
     const calendarWeeks = useMemo(() => {
         const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
@@ -103,8 +91,7 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
 
                                 const dateStr = `${currentYear}-${(currentMonth + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
                                 const isSelected = selectedDate === dateStr;
-                                const dayEvents = eventsByDate[dateStr] || [];
-                                const hasEvents = dayEvents.length > 0;
+                                const hasEvents = events.some(event => eventOccursOnDate(event, dateStr));
                                 const isDayPast = dateStr < todayKey;
 
                                 return (

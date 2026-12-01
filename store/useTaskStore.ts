@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { resetOnAccountChange, sessionCacheStorage } from './sessionCache';
 import { taskService } from '@/api/taskService';
 import Toast from 'react-native-toast-message';
 import { Task } from '@/models/TaskBoardModel';
@@ -78,7 +78,9 @@ export const useTaskStore = create<TaskState>()(
         }),
         {
             name: 'task-storage',
-            storage: createJSONStorage(() => AsyncStorage),
+            storage: createJSONStorage(() => sessionCacheStorage),
         }
     )
 );
+
+resetOnAccountChange(useTaskStore);

@@ -7,6 +7,7 @@ import {
     ActivityIndicator,
     Alert,
     Platform,
+    StyleSheet,
 } from 'react-native';
 import { User, Trash2 } from 'lucide-react-native';
 import { AuthManager } from '@/api/auth';
@@ -125,7 +126,7 @@ export const TaskCommentComponent: React.FC<TaskCommentProps> = ({
     );
 };
 
-const styles = {
+const styles = StyleSheet.create({
     commentContainer: {
         flexDirection: 'row' as const,
         marginBottom: 20,
@@ -146,7 +147,7 @@ const styles = {
     commentAvatarCircle: {
         width: 48,
         height: 48,
-        borderRadius: "50%",
+        borderRadius: 24,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -188,4 +189,4 @@ const styles = {
         color: '#94a3b8',
         marginTop: 4,
     },
-};
+});

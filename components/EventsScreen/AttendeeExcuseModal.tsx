@@ -9,6 +9,7 @@ import {xAppSecret} from "@/api/auth"
 import { AuthManager } from '@/api/auth';
 import {ImagePreviewModal} from "@/components/EventsScreen/ImagePreviewModal";
 import { useTheme } from '@/context/ThemeContext';
+import type { DownloadableDocument } from '@/api/documentService';
 
 // Компонент для загрузки изображения с авторизацией на вебе
 const AuthImage: React.FC<{ fileName: string; style: any; onPress?: () => void }> = ({ fileName, style, onPress }) => {
@@ -79,7 +80,7 @@ const AuthImage: React.FC<{ fileName: string; style: any; onPress?: () => void }
     return ImageComponent;
 };
 
-interface Attendee {
+export interface Attendee {
     user_id: string;
     user_full_name: string;
     status: 'Yes' | 'No' | 'Maybe' | string;
@@ -105,7 +106,7 @@ interface Props {
     visible: boolean;
     onClose: () => void;
     attendee: Attendee | null;
-    onDownloadDocument: (file: { file_name: string | null; content_type: string; file_name_encoded?: string }) => void;
+    onDownloadDocument: (file: DownloadableDocument) => void;
 }
 
 export const AttendeeExcuseModal: React.FC<Props> = ({
@@ -130,6 +131,16 @@ export const AttendeeExcuseModal: React.FC<Props> = ({
     };
 
     const isImage = isImageFile(attendee.content_type);
+    const download = () => {
+        if (attendee.excuse_document_id && attendee.excuse_document_name) {
+            onDownloadDocument({
+                id: attendee.excuse_document_id,
+                file_name: attendee.excuse_document_name,
+                content_type: attendee.content_type,
+                file_name_encoded: attendee.file_name_encoded,
+            });
+        }
+    };
 
     const handleImagePress = () => {
         if (isImage && attendee.excuse_document_name) {
@@ -141,11 +152,7 @@ export const AttendeeExcuseModal: React.FC<Props> = ({
         if (isImage && attendee.excuse_document_name) {
             setIsFullscreenPreview(true);
         } else {
-            onDownloadDocument({
-                file_name: attendee.excuse_document_name,
-                content_type: attendee.content_type,
-                file_name_encoded: attendee.file_name_encoded,
-            });
+            download();
         }
     };
 
@@ -221,11 +228,7 @@ export const AttendeeExcuseModal: React.FC<Props> = ({
                 visible={isFullscreenPreview}
                 onClose={() => setIsFullscreenPreview(false)}
                 fileName={attendee.excuse_document_name}
-                onDownload={() => onDownloadDocument({
-                    file_name: attendee.excuse_document_name,
-                    content_type: attendee.content_type,
-                    file_name_encoded: attendee.file_name_encoded,
-                })}
+                onDownload={download}
             />
 
         </>

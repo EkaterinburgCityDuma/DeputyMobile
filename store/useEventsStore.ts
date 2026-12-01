@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { resetOnAccountChange, sessionCacheStorage } from './sessionCache';
 import { apiClient } from '@/api/api';
 import Toast from 'react-native-toast-message';
 import { Event } from '@/models/EventModel';
@@ -69,7 +69,9 @@ export const useEventsStore = create<EventsState>()(
         }),
         {
             name: 'events-storage',
-            storage: createJSONStorage(() => AsyncStorage),
+            storage: createJSONStorage(() => sessionCacheStorage),
         }
     )
 );
+
+resetOnAccountChange(useEventsStore);

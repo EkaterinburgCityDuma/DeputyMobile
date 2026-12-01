@@ -48,7 +48,7 @@ const UsersListScreen = () => {
         let result = [...allUsers];
 
         if (role !== 'all') {
-            result = result.filter(u => u.roles && u.roles.includes(role));
+            result = result.filter(u => u.roles?.some(userRole => userRole === role));
         }
 
         if (query.trim()) {

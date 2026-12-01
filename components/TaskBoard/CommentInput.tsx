@@ -5,14 +5,14 @@ import {
     TouchableOpacity,
     ActivityIndicator,
     Keyboard,
-    Platform,
+    StyleSheet,
     TextInput as RNTextInput,
 } from 'react-native';
 import { Send } from 'lucide-react-native';
 import { useTheme } from '@/context/ThemeContext';
 
 interface CommentInputProps {
-    onSend: (text: string) => Promise<void>;
+    onSend: (text: string) => Promise<boolean>;
     isLoading?: boolean;
 }
 
@@ -25,7 +25,7 @@ export const CommentInput: React.FC<CommentInputProps> = ({ onSend, isLoading = 
     const handleSend = async () => {
         if (!text.trim() || isLoading) return;
 
-        await onSend(text.trim());
+        if (!await onSend(text.trim())) return;
         setText('');
         setInputHeight(40); // Сбрасываем высоту после отправки
         Keyboard.dismiss();
@@ -60,14 +60,6 @@ export const CommentInput: React.FC<CommentInputProps> = ({ onSend, isLoading = 
                     onContentSizeChange={handleContentSizeChange}
                     selectionColor={colors.primary}
                     underlineColorAndroid="transparent"
-                    {...(Platform.OS === 'web' && {
-                        onFocus: (e) => {
-                            e.currentTarget.style.outline = 'none';
-                        },
-                        onBlur: (e) => {
-                            e.currentTarget.style.outline = 'none';
-                        },
-                    })}
                 />
                 <TouchableOpacity
                     style={styles.commentSendBtn}
@@ -85,7 +77,7 @@ export const CommentInput: React.FC<CommentInputProps> = ({ onSend, isLoading = 
     );
 };
 
-const styles = {
+const styles = StyleSheet.create({
     commentInputContainer: {
         margin: 20,
         marginTop: 0,
@@ -110,17 +102,6 @@ const styles = {
         padding: 0,
         margin: 0,
         textAlignVertical: 'top',
-        // Для Web
-        ...Platform.select({
-            web: {
-                outline: 'none',
-                outlineWidth: 0,
-                outlineStyle: 'none',
-                outlineColor: 'transparent',
-                resize: 'vertical',
-            },
-            default: {},
-        }),
     },
     commentSendBtn: {
         width: 36,
@@ -131,4 +112,4 @@ const styles = {
         marginLeft: 8,
         marginBottom: "auto",
     },
-};
+});

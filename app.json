@@ -41,7 +41,7 @@
       "display": "standalone",
       "startUrl": "/pwa/",
       "scope": "/pwa/",
-      "favicon": "./assets/favicon.png",
+      "favicon": "./assets/images/favicon.png",
       "shortName": "Кабинет",
       "meta": {
         "apple-mobile-web-app-status-bar-style": "black-translucent"

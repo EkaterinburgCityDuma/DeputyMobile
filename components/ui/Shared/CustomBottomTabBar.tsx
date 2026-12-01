@@ -2,7 +2,7 @@ import React from "react";
 import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import {Building2, Calendar, Folder, House, ListTodo, User} from "lucide-react-native";
 import { useTheme } from "@/context/ThemeContext";
-import { usePathname, useRouter, useSegments } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 
@@ -50,7 +50,6 @@ export function CustomBottomTabBar({ insets, role }: { insets: EdgeInsets; role:
     const { colors } = useTheme();
     const router = useRouter();
     const pathname = usePathname();
-    const segments = useSegments();
 
     return (
         <View
@@ -72,7 +71,7 @@ export function CustomBottomTabBar({ insets, role }: { insets: EdgeInsets; role:
             >
                 {menuItems.map(({ name, href, Icon, label }) => {
                     if (name === 'DepartmentsScreen' && role !== 'Admin') return null;
-                    const isFocused = segments[1] === name;
+                    const isFocused = pathname === `/${name}` || pathname.startsWith(`/${name}/`);
 
                     return (
                         <TabButton

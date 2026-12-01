@@ -22,7 +22,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Select } from "@/components/ui/Shared/Select";
 import { SchedulePopup } from "@/components/EventsScreen/SchedulePopup";
-import { formatDate, getLocalDateKey, getTodayLocalKey } from "@/utils";
+import { eventOccursOnDate, formatDate, getLocalDateKey, getTodayLocalKey } from "@/utils";
 import { Filters } from '../ui/Shared/Filters';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -113,18 +113,18 @@ const EventsScreen: React.FC = () => {
         }
 
         if (viewMode === 'calendar' && selectedDate) {
-            return events.filter(ev => getLocalDateKey(ev.start_at) === selectedDate);
+            return events.filter(ev => eventOccursOnDate(ev, selectedDate));
         }
 
         return events.filter(ev => {
-            const eventDateKey = getLocalDateKey(ev.start_at);
+            const eventDateKey = getLocalDateKey(ev.end_at);
 
             if (eventsFilter === 'past') {
                 return eventDateKey < todayKey;
             }
             return eventDateKey >= todayKey;
         });
-    }, [events, selectedDate, viewMode, todayKey]);
+    }, [events, selectedDate, viewMode, todayKey, eventsFilter]);
 
     const grouped = useMemo(() => {
         const map: Record<string, Event[]> = {};
@@ -139,7 +139,7 @@ const EventsScreen: React.FC = () => {
     const handleDateSelect = useCallback((date: string) => {
         setSelectedDate(date);
 
-        const dayEvents = events.filter(ev => getLocalDateKey(ev.start_at) === date);
+        const dayEvents = events.filter(ev => eventOccursOnDate(ev, date));
 
         if (dayEvents.length > 0) {
             setSelectedDayEvents(dayEvents);

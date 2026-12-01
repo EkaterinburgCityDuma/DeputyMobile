@@ -168,7 +168,7 @@ export function CreateEventScreen() {
             return;
         }
 
-        if (!isPublic && selectedUserIds.length === 0 && selectedDepartmentIds.length === 0) {
+        if (!isEditMode && !isPublic && selectedUserIds.length === 0 && selectedDepartmentIds.length === 0) {
             Toast.show({
                 type: 'error',
                 text1: 'Внимание',
@@ -476,7 +476,7 @@ export function CreateEventScreen() {
                     {(!isPublic || !isAdmin) && (
                         <View style={styles.section}>
                             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                                {!isAdmin && !isPublic ? "Приглашения *" : "Приглашения"}
+                                {isEditMode ? "Добавить участников" : !isAdmin && !isPublic ? "Приглашения *" : "Приглашения"}
                             </Text>
                             <TouchableOpacity
                                 style={[styles.inviteButton, { backgroundColor: isDark ? colors.card : '#f7f7f7', borderColor: colors.border }]}
